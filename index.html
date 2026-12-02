@@ -376,9 +376,9 @@
 
 <script>
 /**
- * 6x6 五個並べ - Ver.2026NOV(Since 2026APR)
- * Developer: に〜はお田中 (Mr.Gerald / 田之信)
- * Coded by: 6M
+- 6x6 五個並べ - Ver.2026NOV(Since 2026APR)
+- Developer: に〜はお田中 (Mr.Gerald / 田之信)
+- Coded by: 6M
  */
 
 const GRID_SIZE = 6;
@@ -1304,6 +1304,18 @@ function processPlayerMove(r, c, isForcedTimeout = false) {
 
     if (fatalCountdownTimer) { clearInterval(fatalCountdownTimer); fatalCountdownTimer = null; }
 
+    // 1. まず仮配置して「自身が石を置いた際に自身が勝利したか（5個並び）」を最優先判定
+    board[r][c] = playerColor;
+    const result = checkExactLines(board, r, c, playerColor);
+    if (result.has5) {
+        lastMove = {r, c};
+        drawBoard();
+        endGame('player', 'msgWin5', result.line5);
+        return;
+    }
+
+    // 2. 勝利していなければ盤面を一度戻し、練習モードのアドバイス判定を実行
+    board[r][c] = null;
     if (aiLevel === 0 && !isForcedTimeout) {
         const warningKey = checkBadMoveForPractice(r, c);
         if (warningKey) {
@@ -1313,11 +1325,10 @@ function processPlayerMove(r, c, isForcedTimeout = false) {
         }
     }
 
+    // 3. 問題なければ正式に石を配置して次へ進行
     board[r][c] = playerColor; 
     lastMove = {r, c};
     
-    const result = checkExactLines(board, r, c, playerColor);
-    if (result.has5) { drawBoard(); endGame('player', 'msgWin5', result.line5); return; }
     if (board.flat().every(cell => cell !== null)) { drawBoard(); endGame('draw', 'msgDraw'); return; }
     
     currentPlayer = aiColor;
